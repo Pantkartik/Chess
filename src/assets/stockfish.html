@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Stockfish Engine</title>
+</head>
+<body>
+    <script>
+        // This is a minimal Stockfish loader
+        // In a real app, you would bundle stockfish.js here
+        // For this demo, we'll use a simple minimax as a fallback if stockfish fails to load
+        
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'ready' }));
+
+        function evaluateBoard(fen) {
+            // Very simple material evaluation
+            const values = { p: 10, n: 30, b: 30, r: 50, q: 90, k: 900 };
+            let score = 0;
+            const pieces = fen.split(' ')[0];
+            for (let char of pieces) {
+                const val = values[char.toLowerCase()];
+                if (val) score += char === char.toUpperCase() ? val : -val;
+            }
+            return score;
+        }
+
+        window.onMessage = (event) => {
+            const data = JSON.parse(event.data);
+            if (data.type === 'cmd') {
+                const cmd = data.payload;
+                if (cmd.startsWith('position')) {
+                    // Store position
+                } else if (cmd.startsWith('go')) {
+                    // Find best move (mock for now)
+                    // In real app, call stockfish.postMessage('go depth ...')
+                    setTimeout(() => {
+                        window.ReactNativeWebView.postMessage(JSON.stringify({ 
+                            type: 'bestmove', 
+                            payload: 'e2e4' // Dummy move
+                        }));
+                    }, 500);
+                }
+            }
+        };
+
+        document.addEventListener('message', window.onMessage);
+        window.addEventListener('message', window.onMessage);
+    </script>
+</body>
+</html>
